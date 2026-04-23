@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SmartFit AI 💪</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.5.0/Recharts.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: #07070f; font-family: 'Segoe UI', system-ui, sans-serif; color: #e2e8f0; overscroll-behavior: none; }
+  ::-webkit-scrollbar { display: none; }
+  input, select, button { font-family: inherit; }
+  input::placeholder { color: #475569; }
+  select option { background: #0d1220; }
+  .screen { min-height: 100vh; background: linear-gradient(160deg, #07070f, #0d1220); padding-bottom: 80px; }
+  .header { position: sticky; top: 0; z-index: 40; background: rgba(7,7,15,0.9); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.07); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 20px; font-weight: 800; background: linear-gradient(90deg, #f97316, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 16px; margin: 10px 14px; }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(7,7,15,0.97); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.07); display: flex; justify-content: space-around; padding: 8px 0 20px; z-index: 50; }
+  .nav-btn { background: none; border: none; font-size: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 8px; transition: color 0.2s; }
+  .nav-btn .icon { font-size: 20px; }
+  .input { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px 14px; color: #e2e8f0; font-size: 15px; outline: none; margin-bottom: 10px; }
+  .select { width: 100%; background: #0d1220; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px 14px; color: #e2e8f0; font-size: 15px; outline: none; margin-bottom: 10px; }
+  .label { font-size: 12px; color: #94a3b8; margin-bottom: 6px; display: block; }
+  .btn-primary { width: 100%; background: linear-gradient(90deg, #f97316, #ef4444); border: none; border-radius: 14px; padding: 14px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+  .btn-ai { width: 100%; background: linear-gradient(90deg, #7c3aed, #4f46e5); border: none; border-radius: 14px; padding: 14px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+  .btn-ghost { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 12px; color: #94a3b8; font-size: 15px; cursor: pointer; margin-top: 6px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 12px 14px; }
+  .stat-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 14px 8px; text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; }
+  .stat-label { font-size: 11px; color: #64748b; margin-top: 2px; }
+  .muscle-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; margin: 0 14px; }
+  .muscle-card { border-radius: 12px; padding: 10px 12px; }
+  .tag { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; display: inline-block; }
+  .workout-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 14px; margin: 8px 14px; cursor: pointer; }
+  .rpe-btn { width: 34px; height: 34px; border-radius: 50%; border: none; font-weight: 700; cursor: pointer; font-size: 13px; color: white; }
+  .filter-row { display: flex; gap: 8px; padding: 8px 14px; overflow-x: auto; scrollbar-width: none; }
+  .filter-btn { padding: 6px 14px; border-radius: 20px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .section-title { font-size: 16px; font-weight: 700; padding: 14px 14px 8px; color: #f1f5f9; }
+  .alert-box { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 10px; align-items: center; }
+  .step-progress { display: flex; gap: 6px; margin-bottom: 20px; }
+  .step-bar { flex: 1; height: 4px; border-radius: 2px; }
+  .ai-option { border-radius: 14px; padding: 14px; cursor: pointer; text-align: center; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.04); color: #e2e8f0; font-size: 14px; font-weight: 600; }
+  .muscle-select-btn { border-radius: 14px; padding: 12px; cursor: pointer; text-align: right; border: 2px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.04); position: relative; }
+  .time-btn { flex: 1; padding: 10px 0; border-radius: 10px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .equip-btn { border-radius: 12px; padding: 10px; cursor: pointer; text-align: center; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.04); color: #e2e8f0; font-size: 13px; font-weight: 600; }
+  .plan-item { background: rgba(255,255,255,0.04); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+  .detail-stat { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 12px; text-align: center; }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; }
+  .premium-feature { display: flex; gap: 12px; align-items: flex-start; margin: 0 14px 8px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 14px; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn 0.25s ease; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+const { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, AreaChart, Area } = Recharts;
+
+const MUSCLE_GROUPS = {
+  chest:     { label: "חזה",     color: "#ef4444" },
+  back:      { label: "גב",      color: "#3b82f6" },
+  legs:      { label: "רגליים",  color: "#10b981" },
+  shoulders: { label: "כתפיים",  color: "#f59e0b" },
+  arms:      { label: "ידיים",   color: "#8b5cf6" },
+  core:      { label: "ליבה",    color: "#ec4899" },
+};
+
+const CATEGORIES = {
+  weights:     { label: "משקולות",  color: "#ef4444", fields: ["sets","reps","weight"] },
+  bodyweight:  { label: "משקל גוף", color: "#8b5cf6", fields: ["sets","reps"] },
+  cardio:      { label: "אירובי",   color: "#10b981", fields: ["distance","duration","pace"] },
+  flexibility: { label: "גמישות",   color: "#ec4899", fields: ["duration"] },
+};
+
+const EXERCISE_DB = {
+  "לחיצת חזה שטוחה":   { muscle: "chest",     cat: "weights" },
+  "לחיצת חזה משופעת":  { muscle: "chest",     cat: "weights" },
+  "פשיטת חזה":         { muscle: "chest",     cat: "weights" },
+  "דדליפט":            { muscle: "back",      cat: "weights" },
+  "מתח רחב":           { muscle: "back",      cat: "weights" },
+  "חתירה במוט":        { muscle: "back",      cat: "weights" },
+  "סקוואט":            { muscle: "legs",      cat: "weights" },
+  "לג פרס":            { muscle: "legs",      cat: "weights" },
+  "לאנג'":             { muscle: "legs",      cat: "weights" },
+  "עגל עומד":          { muscle: "legs",      cat: "weights" },
+  "כפיפת רגליים":      { muscle: "legs",      cat: "weights" },
+  "לחיצת כתפיים":      { muscle: "shoulders", cat: "weights" },
+  "הרמות צד":          { muscle: "shoulders", cat: "weights" },
+  "הרמות קדמיות":      { muscle: "shoulders", cat: "weights" },
+  "שראגס":             { muscle: "shoulders", cat: "weights" },
+  "כפיפות מוט":        { muscle: "arms",      cat: "weights" },
+  "כפיפות דמבל":       { muscle: "arms",      cat: "weights" },
+  "לחיצת צרפתית":      { muscle: "arms",      cat: "weights" },
+  "פשיטות כבל":        { muscle: "arms",      cat: "weights" },
+  "פלאנק":             { muscle: "core",      cat: "weights" },
+  "כפיפות בטן":        { muscle: "core",      cat: "weights" },
+  "הרמת רגליים":       { muscle: "core",      cat: "weights" },
+  "Russian Twist":     { muscle: "core",      cat: "weights" },
+  "שכיבות סמיכה":      { muscle: "chest",     cat: "bodyweight" },
+  "שכיבות סמיכה רחבות":{ muscle: "chest",     cat: "bodyweight" },
+  "שכיבות סמיכה צרות": { muscle: "arms",      cat: "bodyweight" },
+  "מתח":               { muscle: "back",      cat: "bodyweight" },
+  "מתח צר":            { muscle: "back",      cat: "bodyweight" },
+  "Dips":              { muscle: "arms",      cat: "bodyweight" },
+  "סקוואט משקל גוף":   { muscle: "legs",      cat: "bodyweight" },
+  "לאנג' משקל גוף":    { muscle: "legs",      cat: "bodyweight" },
+  "Pistol Squat":      { muscle: "legs",      cat: "bodyweight" },
+  "פלאנק קדמי":        { muscle: "core",      cat: "bodyweight" },
+  "Mountain Climbers": { muscle: "core",      cat: "bodyweight" },
+  "Burpees":           { muscle: "core",      cat: "bodyweight" },
+  "Pike Push-Up":      { muscle: "shoulders", cat: "bodyweight" },
+  "ריצה קלה":          { muscle: "legs",      cat: "cardio" },
+  "ריצה בינונית":      { muscle: "legs",      cat: "cardio" },
+  "ריצה מהירה":        { muscle: "legs",      cat: "cardio" },
+  "ריצת אינטרוולים":   { muscle: "legs",      cat: "cardio" },
+  "הליכון":            { muscle: "legs",      cat: "cardio" },
+  "אופני כושר":        { muscle: "legs",      cat: "cardio" },
+  "שחייה":             { muscle: "back",      cat: "cardio" },
+  "יוגה":              { muscle: "core",      cat: "flexibility" },
+  "פילאטיס":           { muscle: "core",      cat: "flexibility" },
+  "מתיחת גב":          { muscle: "back",      cat: "flexibility" },
+  "מתיחת רגליים":      { muscle: "legs",      cat: "flexibility" },
+};
+
+function computeMuscleStatus(workouts) {
+  const lastTrained = {};
+  workouts.forEach(w => {
+    const mg = w.muscleGroup;
+    if (!mg) return;
+    const d = new Date(w.date);
+    if (!lastTrained[mg] || d > new Date(lastTrained[mg])) lastTrained[mg] = w.date;
+  });
+  const now = Date.now();
+  return Object.entries(MUSCLE_GROUPS).map(([key, mg]) => {
+    const last = lastTrained[key];
+    const days = last ? Math.floor((now - new Date(last)) / 86400000) : 999;
+    const status = days >= 7 ? "neglected" : days >= 4 ? "warning" : days === 0 ? "today" : "ok";
+    return { key, ...mg, days, last, status };
+  });
+}
+
+function generateWorkout({ goal, minutes, focusMuscles, equipment, muscleStatus }) {
+  const byMuscle = {};
+  Object.entries(EXERCISE_DB).forEach(([name, data]) => {
+    if (!byMuscle[data.muscle]) byMuscle[data.muscle] = [];
+    byMuscle[data.muscle].push({ name, cat: data.cat });
+  });
+  const setsRepsMap = { "חיטוב":"4×15","עלייה במסה":"5×5","כוח":"6×3","סיבולת":"3×20","בריאות":"3×12","הרפיה":"2×12" };
+  const sr = setsRepsMap[goal] || "3×12";
+  const catFilter = equipment === "ללא ציוד" ? "bodyweight" : equipment === "קרדיו בלבד" ? "cardio" : null;
+  const neglected = muscleStatus.filter(m => m.status === "neglected").map(m => m.key);
+  const priority = focusMuscles.length > 0 ? focusMuscles : neglected.length > 0 ? neglected : Object.keys(MUSCLE_GROUPS);
+  const maxEx = Math.max(3, Math.floor(parseInt(minutes) / 12));
+  const plan = [];
+  priority.forEach(muscleKey => {
+    if (plan.length >= maxEx) return;
+    const exs = (byMuscle[muscleKey] || []).filter(e => !catFilter || e.cat === catFilter);
+    if (!exs.length) return;
+    const ms = muscleStatus.find(m => m.key === muscleKey);
+    plan.push({
+      exercise: exs[0].name, muscle: muscleKey,
+      muscleLabel: MUSCLE_GROUPS[muscleKey]?.label,
+      muscleColor: MUSCLE_GROUPS[muscleKey]?.color,
+      setsReps: sr,
+      reason: ms && ms.days < 100 ? `לא אימנת ${MUSCLE_GROUPS[muscleKey]?.label} כבר ${ms.days} ימים` : focusMuscles.includes(muscleKey) ? `בחרת להתמקד ב${MUSCLE_GROUPS[muscleKey]?.label}` : "תרגיל מומלץ",
+    });
+  });
+  return plan;
+}
+
+const statusStyle = {
+  neglected: { bg:"rgba(239,68,68,0.1)", border:"rgba(239,68,68,0.3)", dot:"#ef4444", label:"מוזנח 🔴" },
+  warning:   { bg:"rgba(245,158,11,0.1)", border:"rgba(245,158,11,0.3)", dot:"#f59e0b", label:"אזהרה 🟡" },
+  today:     { bg:"rgba(16,185,129,0.1)", border:"rgba(16,185,129,0.3)", dot:"#10b981", label:"היום ✅" },
+  ok:        { bg:"rgba(16,185,129,0.07)", border:"rgba(16,185,129,0.15)", dot:"#10b981", label:"תקין ✅" },
+};
+
+function App() {
+  const [screen, setScreen] = useState("home");
+  const [workouts, setWorkouts] = useState([]);
+  const [bodyWeights, setBodyWeights] = useState([]);
+  const [isPremium, setIsPremium] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [filterCat, setFilterCat] = useState("all");
+  const [chartEx, setChartEx] = useState("");
+  const [aiStep, setAiStep] = useState(1);
+  const [aiGoal, setAiGoal] = useState("");
+  const [aiMins, setAiMins] = useState("");
+  const [aiFocus, setAiFocus] = useState([]);
+  const [aiEquip, setAiEquip] = useState("");
+  const [aiPlan, setAiPlan] = useState(null);
+  const [bwForm, setBwForm] = useState({ weight:"", note:"" });
+  const [form, setForm] = useState({ cat:"weights", exercise:"", muscleGroup:"", sets:"", reps:"", weight:"", duration:"", distance:"", pace:"", notes:"", rpe:"" });
+
+  useEffect(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem("smartfit_v3") || "{}");
+      if (d.w) setWorkouts(d.w);
+      if (d.bw) setBodyWeights(d.bw);
+      if (d.p) setIsPremium(d.p);
+    } catch(e) {}
+  }, []);
+
+  const persist = (w, bw, p) => {
+    try { localStorage.setItem("smartfit_v3", JSON.stringify({ w, bw, p })); } catch(e) {}
+  };
+
+  const saveWorkout = () => {
+    if (!form.exercise.trim()) return;
+    const mg = EXERCISE_DB[form.exercise]?.muscle || form.muscleGroup || "core";
+    const w = { id: Date.now(), date: new Date().toISOString(), ...form, muscleGroup: mg };
+    const updated = [w, ...workouts];
+    setWorkouts(updated); persist(updated, bodyWeights, isPremium);
+    setForm({ cat:"weights", exercise:"", muscleGroup:"", sets:"", reps:"", weight:"", duration:"", distance:"", pace:"", notes:"", rpe:"" });
+    setScreen("home");
+  };
+
+  const saveBW = () => {
+    if (!bwForm.weight) return;
+    const entry = { id: Date.now(), date: new Date().toISOString(), weight: parseFloat(bwForm.weight), note: bwForm.note };
+    const updated = [entry, ...bodyWeights];
+    setBodyWeights(updated); persist(workouts, updated, isPremium);
+    setBwForm({ weight:"", note:"" });
+  };
+
+  const deleteWorkout = (id) => {
+    const u = workouts.filter(w => w.id !== id);
+    setWorkouts(u); persist(u, bodyWeights, isPremium);
+    setScreen("history");
+  };
+
+  const deleteBW = (id) => {
+    const u = bodyWeights.filter(b => b.id !== id);
+    setBodyWeights(u); persist(workouts, u, isPremium);
+  };
+
+  const muscleStatus = computeMuscleStatus(workouts);
+  const neglected = muscleStatus.filter(m => m.status === "neglected");
+  const thisWeek = workouts.filter(w => (Date.now() - new Date(w.date)) / 86400000 <= 7);
+  const filtered = filterCat === "all" ? workouts : workouts.filter(w => w.cat === filterCat);
+  const weightExercises = [...new Set(workouts.filter(w => w.weight).map(w => w.exercise))];
+  const chartData = workouts.filter(w => w.exercise === chartEx && w.weight).slice(0,12).reverse().map(w => ({ date: new Date(w.date).toLocaleDateString("he-IL",{day:"numeric",month:"short"}), משקל: parseFloat(w.weight) }));
+  const bwChartData = [...bodyWeights].reverse().slice(0,20).map(b => ({ date: new Date(b.date).toLocaleDateString("he-IL",{day:"numeric",month:"short"}), משקל: b.weight }));
+  const latestBW = bodyWeights[0];
+  const fmtDate = d => new Date(d).toLocaleDateString("he-IL",{day:"numeric",month:"short",year:"numeric"});
+
+  const NavBar = ({ cur }) => (
+    <div className="bottom-nav">
+      {[["home","🏠","בית"],["add","➕","הוסף"],["ai","🤖","AI"],["bodyweight","⚖️","משקל"],["stats","📊","גרפים"]].map(([sc,ic,lb]) => (
+        <button key={sc} className="nav-btn" style={{ color: cur===sc ? "#f97316" : "#475569" }} onClick={() => setScreen(sc)}>
+          <span className="icon">{ic}</span>{lb}
+        </button>
+      ))}
+    </div>
+  );
+
+  const Header = ({ title, back, rightEl }) => (
+    <div className="header">
+      {back
+        ? <button onClick={back} style={{ background:"none",border:"none",color:"#94a3b8",fontSize:"14px",cursor:"pointer" }}>→ חזרה</button>
+        : <span className="logo">{title}</span>
+      }
+      {back && <span style={{ fontSize:"16px",fontWeight:700,color:"#f1f5f9" }}>{title}</span>}
+      {rightEl || <div style={{ width:40 }} />}
+    </div>
+  );
+
+  // ── HOME ──
+  if (screen === "home") return (
+    <div className="screen fade-in" dir="rtl">
+      <Header title="💪 SmartFit AI" rightEl={
+        <div style={{ display:"flex",gap:"8px",alignItems:"center" }}>
+          {latestBW && <span style={{ fontSize:"12px",color:"#94a3b8" }}>⚖️ {latestBW.weight} ק"ג</span>}
+          {isPremium
+            ? <span style={{ background:"linear-gradient(90deg,#f59e0b,#f97316)",color:"#000",fontSize:"11px",fontWeight:800,padding:"3px 10px",borderRadius:"20px" }}>⭐ פרמיום</span>
+            : <button onClick={() => setScreen("premium")} style={{ background:"rgba(249,115,22,0.12)",border:"1px solid rgba(249,115,22,0.25)",color:"#f97316",padding:"5px 12px",borderRadius:"20px",fontSize:"12px",cursor:"pointer" }}>שדרג ⭐</button>
+          }
+        </div>
+      } />
+
+      <div className="stat-grid">
+        {[["אימונים",workouts.length,"#f97316"],["השבוע",thisWeek.length,"#10b981"],["תרגילים",[...new Set(workouts.map(w=>w.exercise))].length,"#3b82f6"]].map(([l,n,c]) => (
+          <div key={l} className="stat-card">
+            <div className="stat-num" style={{ color:c }}>{n}</div>
+            <div className="stat-label">{l}</div>
+          </div>
+        ))}
+      </div>
+
+      {neglected.length > 0 && (
+        <div style={{ margin:"0 14px 4px" }}>
+          <div style={{ fontSize:"13px",fontWeight:700,color:"#f1f5f9",marginBottom:"8px" }}>⚠️ התראות ({neglected.length})</div>
+          {neglected.slice(0, isPremium?6:2).map(m => (
+            <div key={m.key} className="alert-box">
+              <span style={{ fontSize:"20px" }}>🔴</span>
+              <div>
+                <div style={{ fontSize:"13px",fontWeight:700,color:"#fca5a5" }}>לא אימנת {m.label} כבר {m.days===999?"הרבה זמן":`${m.days} ימים`}!</div>
+                <div style={{ fontSize:"11px",color:"#64748b",marginTop:"2px" }}>כדאי לשלב תרגיל {m.label} באימון הבא</div>
+              </div>
+            </div>
+          ))}
+          {!isPremium && neglected.length > 2 && (
+            <div style={{ fontSize:"12px",color:"#f97316",textAlign:"center",padding:"4px 0 8px",cursor:"pointer" }} onClick={() => setScreen("premium")}>🔒 +{neglected.length-2} התראות נוספות בפרמיום</div>
+          )}
+        </div>
+      )}
+
+      <div className="section-title">📊 מצב קבוצות שרירים</div>
+      <div className="muscle-grid">
+        {muscleStatus.map(m => {
+          const ss = statusStyle[m.status];
+          return (
+            <div key={m.key} className="muscle-card" style={{ background:ss.bg, border:`1px solid ${ss.border}` }}>
+              <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center" }}>
+                <span style={{ color:m.color,fontSize:"13px",fontWeight:700 }}>{m.label}</span>
+                <div style={{ width:"8px",height:"8px",borderRadius:"50%",background:ss.dot }} />
+              </div>
+              <div style={{ fontSize:"11px",color:"#64748b",marginTop:"3px" }}>{m.days===999?"טרם אומן":m.days===0?"אומן היום ✅":`לפני ${m.days} ימים`}</div>
+              <div style={{ fontSize:"10px",fontWeight:700,marginTop:"2px",color:ss.dot }}>{ss.label}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      {workouts.length > 0 && (
+        <div className="card" style={{ marginTop:"12px" }}>
+          <div style={{ fontSize:"12px",color:"#64748b",marginBottom:"4px" }}>אימון אחרון</div>
+          <div style={{ fontWeight:700,fontSize:"16px" }}>{workouts[0].exercise}</div>
+          <div style={{ display:"flex",gap:"8px",marginTop:"6px",flexWrap:"wrap",alignItems:"center" }}>
+            <span className="tag" style={{ background:(CATEGORIES[workouts[0].cat]?.color||"#94a3b8")+"22",color:CATEGORIES[workouts[0].cat]?.color||"#94a3b8" }}>{CATEGORIES[workouts[0].cat]?.label}</span>
+            <span style={{ fontSize:"12px",color:"#64748b" }}>{fmtDate(workouts[0].date)}</span>
+            {workouts[0].weight && <span style={{ fontSize:"12px",color:"#94a3b8" }}>⚖️ {workouts[0].weight} ק"ג</span>}
+          </div>
+        </div>
+      )}
+
+      <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:"10px",margin:"0 14px 10px" }}>
+        <button onClick={() => setScreen("history")} style={{ background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:"14px",padding:"14px",color:"#e2e8f0",fontSize:"13px",fontWeight:600,cursor:"pointer" }}>📋 כל האימונים</button>
+        <button onClick={() => setScreen("premium")} style={{ background:"rgba(249,115,22,0.08)",border:"1px solid rgba(249,115,22,0.2)",borderRadius:"14px",padding:"14px",color:"#f97316",fontSize:"13px",fontWeight:600,cursor:"pointer" }}>⭐ פרמיום</button>
+      </div>
+
+      <NavBar cur="home" />
+    </div>
+  );
+
+  // ── ADD ──
+  if (screen === "add") {
+    const fields = CATEGORIES[form.cat]?.fields || [];
+    const exForCat = Object.entries(EXERCISE_DB).filter(([,v]) => v.cat===form.cat).map(([k]) => k);
+    return (
+      <div className="screen fade-in" dir="rtl">
+        <Header title="הוספת אימון" back={() => setScreen("home")} />
+        <div style={{ padding:"14px" }}>
+          <label className="label">קטגוריה</label>
+          <div style={{ display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:"8px",marginBottom:"12px" }}>
+            {Object.entries(CATEGORIES).map(([k,v]) => (
+              <button key={k} onClick={() => setForm({ ...form,cat:k,exercise:"",muscleGroup:"" })}
+                style={{ background:form.cat===k?v.color+"33":"rgba(255,255,255,0.04)",border:`1px solid ${form.cat===k?v.color:"rgba(255,255,255,0.08)"}`,borderRadius:"12px",padding:"10px",color:"#e2e8f0",fontSize:"13px",fontWeight:600,cursor:"pointer" }}>
+                {v.label}
+              </button>
+            ))}
+          </div>
+          <label className="label">תרגיל</label>
+          <select className="select" value={form.exercise} onChange={e => { const mg=EXERCISE_DB[e.target.value]?.muscle||""; setForm({ ...form,exercise:e.target.value,muscleGroup:mg }); }}>
+            <option value="">בחר מהרשימה...</option>
+            {exForCat.map(ex => <option key={ex} value={ex}>{ex}</option>)}
+          </select>
+          <input className="input" placeholder="או הקלד תרגיל חופשי..." value={form.exercise} onChange={e => setForm({ ...form,exercise:e.target.value })} />
+          {form.exercise && !EXERCISE_DB[form.exercise] && (
+            <>
+              <label className="label">קבוצת שריר</label>
+              <select className="select" value={form.muscleGroup} onChange={e => setForm({ ...form,muscleGroup:e.target.value })}>
+                <option value="">בחר...</option>
+                {Object.entries(MUSCLE_GROUPS).map(([k,v]) => <option key={k} value={k}>{v.label}</option>)}
+              </select>
+            </>
+          )}
+          {fields.includes("sets") && (
+            <div style={{ display:"grid",gridTemplateColumns:fields.includes("weight")?"1fr 1fr 1fr":"1fr 1fr",gap:"8px" }}>
+              <div><label className="label">סטים</label><input className="input" type="number" placeholder="3" value={form.sets} onChange={e => setForm({ ...form,sets:e.target.value })} /></div>
+              <div><label className="label">חזרות</label><input className="input" type="number" placeholder="10" value={form.reps} onChange={e => setForm({ ...form,reps:e.target.value })} /></div>
+              {fields.includes("weight") && <div><label className="label">משקל (ק"ג)</label><input className="input" type="number" placeholder="0" value={form.weight} onChange={e => setForm({ ...form,weight:e.target.value })} /></div>}
+            </div>
+          )}
+          {fields.includes("distance") && (
+            <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"8px" }}>
+              <div><label className="label">מרחק (ק"מ)</label><input className="input" type="number" placeholder="5" value={form.distance} onChange={e => setForm({ ...form,distance:e.target.value })} /></div>
+              <div><label className="label">זמן (דק')</label><input className="input" type="number" placeholder="30" value={form.duration} onChange={e => setForm({ ...form,duration:e.target.value })} /></div>
+              <div><label className="label">פייס</label><input className="input" placeholder="5:30" value={form.pace} onChange={e => setForm({ ...form,pace:e.target.value })} /></div>
+            </div>
+          )}
+          {fields.includes("duration") && !fields.includes("distance") && (
+            <><label className="label">משך (דקות)</label><input className="input" type="number" placeholder="60" value={form.duration} onChange={e => setForm({ ...form,duration:e.target.value })} /></>
+          )}
+          <label className="label">קושי (RPE)</label>
+          <div style={{ display:"flex",gap:"6px",marginBottom:"10px",flexWrap:"wrap" }}>
+            {[1,2,3,4,5,6,7,8,9,10].map(n => (
+              <button key={n} className="rpe-btn" onClick={() => setForm({ ...form,rpe:String(n) })}
+                style={{ background:form.rpe===String(n)?(n<=3?"#10b981":n<=6?"#f59e0b":"#ef4444"):"rgba(255,255,255,0.06)",color:form.rpe===String(n)?"#fff":"#64748b" }}>{n}</button>
+            ))}
+          </div>
+          <label className="label">הערות</label>
+          <input className="input" placeholder="שיא אישי? תחושה? פגיעה?" value={form.notes} onChange={e => setForm({ ...form,notes:e.target.value })} />
+          <button className="btn-primary" onClick={saveWorkout}>💾 שמור אימון</button>
+          <button className="btn-ghost" onClick={() => setScreen("home")}>ביטול</button>
+        </div>
+        <NavBar cur="add" />
+      </div>
+    );
+  }
+
+  // ── AI WIZARD ──
+  if (screen === "ai") {
+    if (!isPremium) return (
+      <div className="screen fade-in" dir="rtl">
+        <Header title="🤖 בנה אימון עם AI" />
+        <div style={{ padding:"14px" }}>
+          <div className="card" style={{ textAlign:"center",padding:"40px 20px",borderColor:"rgba(249,115,22,0.3)" }}>
+            <div style={{ fontSize:"52px",marginBottom:"12px" }}>🔒</div>
+            <div style={{ fontSize:"20px",fontWeight:800,color:"#f97316",marginBottom:"8px" }}>פיצ'ר פרמיום</div>
+            <div style={{ fontSize:"13px",color:"#64748b",marginBottom:"16px" }}>AI שבונה תוכנית מותאמת אישית</div>
+            <button className="btn-primary" onClick={() => setScreen("premium")}>שדרג לפרמיום ⭐</button>
+          </div>
+        </div>
+        <NavBar cur="ai" />
+      </div>
+    );
+
+    return (
+      <div className="screen fade-in" dir="rtl">
+        <Header title="🤖 בנה אימון עם AI" rightEl={<span style={{ fontSize:"12px",color:"#64748b" }}>שלב {aiStep} מתוך 4</span>} />
+        <div style={{ padding:"14px" }}>
+          <div className="step-progress">
+            {[1,2,3,4].map(n => (
+              <div key={n} className="step-bar" style={{ background:n<=aiStep?"linear-gradient(90deg,#f97316,#ef4444)":"rgba(255,255,255,0.08)" }} />
+            ))}
+          </div>
+
+          {aiStep === 1 && (
+            <div className="card">
+              <div style={{ fontWeight:700,fontSize:"16px",marginBottom:"4px" }}>🎯 מה המטרה שלך?</div>
+              <div style={{ fontSize:"12px",color:"#64748b",marginBottom:"16px" }}>בחר מטרה עיקרית לאימון</div>
+              <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:"10px" }}>
+                {[["חיטוב","🔥"],["עלייה במסה","💪"],["כוח","⚡"],["סיבולת","🏃"],["בריאות","❤️"],["הרפיה","🧘"]].map(([g,ic]) => (
+                  <button key={g} className="ai-option" onClick={() => { setAiGoal(g); setAiStep(2); }}
+                    style={{ background:aiGoal===g?"rgba(249,115,22,0.2)":"rgba(255,255,255,0.04)",borderColor:aiGoal===g?"rgba(249,115,22,0.5)":"rgba(255,255,255,0.08)" }}>
+                    <div style={{ fontSize:"24px",marginBottom:"4px" }}>{ic}</div>{g}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {aiStep === 2 && (
+            <div className="card">
+              <div style={{ fontWeight:700,fontSize:"16px",marginBottom:"4px" }}>💪 באילו שרירים להתמקד?</div>
+              <div style={{ fontSize:"12px",color:"#64748b",marginBottom:"16px" }}>בחר אחד או יותר – אם לא תבחר ה-AI יתמקד בשרירים המוזנחים שלך</div>
+              <div style={{ display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:"8px",marginBottom:"14px" }}>
+                {Object.entries(MUSCLE_GROUPS).map(([k,v]) => {
+                  const ms = muscleStatus.find(m => m.key===k);
+                  const isNeglected = ms?.status==="neglected";
+                  const isSel = aiFocus.includes(k);
+                  return (
+                    <button key={k} className="muscle-select-btn" onClick={() => setAiFocus(isSel ? aiFocus.filter(f=>f!==k) : [...aiFocus,k])}
+                      style={{ background:isSel?v.color+"33":"rgba(255,255,255,0.04)",borderColor:isSel?v.color:"rgba(255,255,255,0.08)" }}>
+                      <div style={{ color:v.color,fontWeight:700,fontSize:"14px" }}>{v.label}</div>
+                      <div style={{ fontSize:"11px",color:"#64748b",marginTop:"2px" }}>{ms?.days===999?"טרם אומן":ms?.days===0?"היום":ms?`לפני ${ms.days} ימים`:""}</div>
+                      {isNeglected && <span style={{ position:"absolute",top:"6px",left:"8px",fontSize:"10px",background:"rgba(239,68,68,0.2)",color:"#ef4444",padding:"1px 6px",borderRadius:"8px",fontWeight:700 }}>מוזנח</span>}
+                      {isSel && <span style={{ position:"absolute",bottom:"8px",left:"8px",fontSize:"14px" }}>✅</span>}
+                    </button>
+                  );
+                })}
+              </div>
+              <div style={{ display:"flex",gap:"8px" }}>
+                <button className="btn-ghost" style={{ flex:1,marginTop:0 }} onClick={() => setAiStep(1)}>← חזרה</button>
+                <button className="btn-primary" style={{ flex:2,marginTop:0 }} onClick={() => setAiStep(3)}>המשך →</button>
+              </div>
+            </div>
+          )}
+
+          {aiStep === 3 && (
+            <div className="card">
+              <div style={{ fontWeight:700,fontSize:"16px",marginBottom:"16px" }}>⏱️ זמן וציוד</div>
+              <label className="label">כמה זמן יש לך?</label>
+              <div style={{ display:"flex",gap:"8px",marginBottom:"16px" }}>
+                {["20","30","45","60","90"].map(m => (
+                  <button key={m} className="time-btn" onClick={() => setAiMins(m)}
+                    style={{ background:aiMins===m?"linear-gradient(90deg,#f97316,#ef4444)":"rgba(255,255,255,0.05)",color:aiMins===m?"#fff":"#94a3b8" }}>{m}'</button>
+                ))}
+              </div>
+              <label className="label">ציוד זמין</label>
+              <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px",marginBottom:"16px" }}>
+                {[["מכשירי חדר כושר","🏋️"],["משקולות בית","🏠"],["ללא ציוד","🤸"],["קרדיו בלבד","🏃"]].map(([eq,ic]) => (
+                  <button key={eq} className="equip-btn" onClick={() => setAiEquip(eq)}
+                    style={{ background:aiEquip===eq?"rgba(99,102,241,0.3)":"rgba(255,255,255,0.04)",borderColor:aiEquip===eq?"rgba(99,102,241,0.6)":"rgba(255,255,255,0.08)" }}>
+                    <div style={{ fontSize:"20px",marginBottom:"4px" }}>{ic}</div>{eq}
+                  </button>
+                ))}
+              </div>
+              <div style={{ display:"flex",gap:"8px" }}>
+                <button className="btn-ghost" style={{ flex:1,marginTop:0 }} onClick={() => setAiStep(2)}>← חזרה</button>
+                <button className="btn-ai" style={{ flex:2,marginTop:0 }} onClick={() => { setAiPlan(generateWorkout({ goal:aiGoal,minutes:aiMins,focusMuscles:aiFocus,equipment:aiEquip,muscleStatus })); setAiStep(4); }}>
+                  🤖 צור תוכנית
+                </button>
+              </div>
+            </div>
+          )}
+
+          {aiStep === 4 && aiPlan && (
+            <>
+              <div className="card">
+                <div style={{ fontWeight:700,fontSize:"16px",marginBottom:"4px" }}>✅ תוכנית מותאמת אישית</div>
+                <div style={{ fontSize:"12px",color:"#64748b",marginBottom:aiFocus.length?"4px":"12px" }}>מטרה: {aiGoal} · {aiMins} דקות · {aiEquip}</div>
+                {aiFocus.length > 0 && <div style={{ fontSize:"12px",color:"#8b5cf6",marginBottom:"12px" }}>מיקוד: {aiFocus.map(k=>MUSCLE_GROUPS[k]?.label).join(", ")}</div>}
+                {aiPlan.map((ex, i) => (
+                  <div key={i} className="plan-item">
+                    <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start" }}>
+                      <div>
+                        <div style={{ fontWeight:700,fontSize:"14px" }}>{ex.exercise}</div>
+                        <div style={{ color:ex.muscleColor,fontSize:"11px",marginTop:"3px" }}>{ex.muscleLabel}</div>
+                      </div>
+                      <span className="tag" style={{ background:ex.muscleColor+"22",color:ex.muscleColor }}>{ex.setsReps}</span>
+                    </div>
+                    <div style={{ fontSize:"11px",color:"#f97316",marginTop:"6px" }}>💡 {ex.reason}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ margin:"0 14px" }}>
+                <button className="btn-primary" onClick={() => { setAiStep(1);setAiGoal("");setAiMins("");setAiFocus([]);setAiEquip("");setAiPlan(null); }}>🔄 בנה תוכנית חדשה</button>
+              </div>
+            </>
+          )}
+        </div>
+        <NavBar cur="ai" />
+      </div>
+    );
+  }
+
+  // ── BODY WEIGHT ──
+  if (screen === "bodyweight") return (
+    <div className="screen fade-in" dir="rtl">
+      <Header title="⚖️ מעקב משקל גוף" />
+      <div style={{ padding:"14px" }}>
+        <div className="card">
+          <div style={{ fontWeight:700,marginBottom:"12px" }}>⚖️ הוסף שקילה</div>
+          <div style={{ display:"grid",gridTemplateColumns:"1fr 2fr",gap:"8px" }}>
+            <div><label className="label">משקל (ק"ג)</label><input className="input" type="number" step="0.1" placeholder="75.5" value={bwForm.weight} onChange={e => setBwForm({ ...bwForm,weight:e.target.value })} /></div>
+            <div><label className="label">הערה</label><input className="input" placeholder="בוקר, צום, אחרי אימון..." value={bwForm.note} onChange={e => setBwForm({ ...bwForm,note:e.target.value })} /></div>
+          </div>
+          <button className="btn-primary" onClick={saveBW}>+ הוסף שקילה</button>
+        </div>
+
+        {bodyWeights.length > 0 && (() => {
+          const weights = bodyWeights.map(b=>b.weight);
+          const diff = weights[0] - weights[weights.length-1];
+          return (
+            <div style={{ display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:"10px",margin:"0 14px 4px" }}>
+              {[["משקל נוכחי",`${weights[0]} ק"ג`,"#3b82f6"],[`שינוי`,`${diff>0?"+":""}${diff.toFixed(1)} ק"ג`,diff<=0?"#10b981":"#ef4444"],["מינימום",`${Math.min(...weights)} ק"ג`,"#10b981"],["מקסימום",`${Math.max(...weights)} ק"ג`,"#f59e0b"]].map(([l,v,c]) => (
+                <div key={l} style={{ background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.07)",borderRadius:"14px",padding:"12px",textAlign:"center" }}>
+                  <div style={{ fontSize:"18px",fontWeight:800,color:c }}>{v}</div>
+                  <div style={{ fontSize:"11px",color:"#64748b",marginTop:"2px" }}>{l}</div>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
+
+        {bwChartData.length > 1 && (
+          <div className="card">
+            <div style={{ fontWeight:700,marginBottom:"12px" }}>📈 גרף משקל</div>
+            <ResponsiveContainer width="100%" height={180}>
+              <AreaChart data={bwChartData}>
+                <defs><linearGradient id="bwg" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/><stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/></linearGradient></defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                <XAxis dataKey="date" tick={{ fill:"#64748b",fontSize:10 }} />
+                <YAxis tick={{ fill:"#64748b",fontSize:10 }} domain={["dataMin - 1","dataMax + 1"]} />
+                <Tooltip contentStyle={{ background:"#1e293b",border:"none",borderRadius:"10px",color:"#e2e8f0",fontSize:12 }} />
+                <Area type="monotone" dataKey="משקל" stroke="#3b82f6" strokeWidth={2.5} fill="url(#bwg)" dot={{ fill:"#3b82f6",r:3 }} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+
+        {bodyWeights.length > 0 && (
+          <div className="card">
+            <div style={{ fontWeight:700,marginBottom:"12px" }}>📋 היסטוריית שקילות</div>
+            {(isPremium ? bodyWeights : bodyWeights.slice(0,10)).map((b,i) => {
+              const prev = bodyWeights[i+1];
+              const diff = prev ? b.weight - prev.weight : null;
+              return (
+                <div key={b.id} style={{ display:"flex",justifyContent:"space-between",alignItems:"center",padding:"8px 0",borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
+                  <div>
+                    <div style={{ fontWeight:700,fontSize:"15px" }}>{b.weight} ק"ג</div>
+                    <div style={{ fontSize:"11px",color:"#64748b",marginTop:"2px" }}>{fmtDate(b.date)}{b.note && ` · ${b.note}`}</div>
+                  </div>
+                  <div style={{ display:"flex",alignItems:"center",gap:"10px" }}>
+                    {diff !== null && <span style={{ fontSize:"12px",fontWeight:700,color:diff<=0?"#10b981":"#ef4444" }}>{diff>0?"+":""}{diff.toFixed(1)}</span>}
+                    <button onClick={() => deleteBW(b.id)} style={{ background:"none",border:"none",cursor:"pointer",color:"#475569",fontSize:"16px" }}>✕</button>
+                  </div>
+                </div>
+              );
+            })}
+            {!isPremium && bodyWeights.length > 10 && <div style={{ textAlign:"center",padding:"10px 0",fontSize:"12px",color:"#f97316",cursor:"pointer" }} onClick={() => setScreen("premium")}>🔒 עוד שקילות בפרמיום</div>}
+          </div>
+        )}
+
+        {bodyWeights.length === 0 && (
+          <div style={{ textAlign:"center",padding:"40px 20px",color:"#334155" }}>
+            <div style={{ fontSize:"48px",marginBottom:"10px" }}>⚖️</div>
+            <div style={{ fontSize:"15px",fontWeight:600 }}>אין שקילות עדיין</div>
+          </div>
+        )}
+      </div>
+      <NavBar cur="bodyweight" />
+    </div>
+  );
+
+  // ── HISTORY ──
+  if (screen === "history") return (
+    <div className="screen fade-in" dir="rtl">
+      <Header title="📋 היסטוריית אימונים" back={() => setScreen("home")} />
+      <div className="filter-row">
+        {["all",...Object.keys(CATEGORIES)].map(k => {
+          const v = CATEGORIES[k];
+          const active = filterCat === k;
+          return (
+            <button key={k} className="filter-btn" onClick={() => setFilterCat(k)}
+              style={{ background:active?(v?.color||"linear-gradient(90deg,#f97316,#ef4444)"):"rgba(255,255,255,0.05)",color:active?"#fff":"#94a3b8" }}>
+              {k==="all"?"הכל":v?.label}
+            </button>
+          );
+        })}
+      </div>
+      {filtered.length === 0 ? (
+        <div style={{ textAlign:"center",padding:"50px 20px",color:"#334155" }}>
+          <div style={{ fontSize:"48px",marginBottom:"10px" }}>🏋️</div>
+          <div style={{ fontSize:"15px" }}>אין אימונים</div>
+        </div>
+      ) : (
+        (isPremium ? filtered : filtered.slice(0,10)).map(w => {
+          const cat = CATEGORIES[w.cat];
+          const mg = MUSCLE_GROUPS[w.muscleGroup];
+          return (
+            <div key={w.id} className="workout-item" onClick={() => { setSelected(w); setScreen("detail"); }}>
+              <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center" }}>
+                <div style={{ display:"flex",alignItems:"center",gap:"10px" }}>
+                  <div style={{ width:"10px",height:"10px",borderRadius:"50%",background:cat?.color||"#94a3b8",flexShrink:0 }} />
+                  <div>
+                    <div style={{ fontWeight:700,fontSize:"14px" }}>{w.exercise}</div>
+                    <div style={{ fontSize:"11px",color:"#475569",marginTop:"2px" }}>
+                      {mg && <span style={{ color:mg.color }}>{mg.label}</span>}{mg && " · "}{fmtDate(w.date)}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ textAlign:"left",fontSize:"12px",color:"#94a3b8" }}>
+                  {w.weight && <div>⚖️ {w.weight}ק"ג</div>}
+                  {w.sets && w.reps && <div>🔁 {w.sets}×{w.reps}</div>}
+                  {w.duration && <div>⏱️ {w.duration}דק'</div>}
+                </div>
+              </div>
+            </div>
+          );
+        })
+      )}
+      {!isPremium && filtered.length > 10 && (
+        <div className="card" style={{ textAlign:"center",borderColor:"rgba(249,115,22,0.3)" }}>
+          <div style={{ color:"#f97316",fontWeight:700,marginBottom:"8px" }}>🔒 {filtered.length-10} אימונים נוספים בפרמיום</div>
+          <button className="btn-primary" onClick={() => setScreen("premium")}>שדרג</button>
+        </div>
+      )}
+    </div>
+  );
+
+  // ── DETAIL ──
+  if (screen === "detail" && selected) {
+    const cat = CATEGORIES[selected.cat];
+    const mg = MUSCLE_GROUPS[selected.muscleGroup];
+    const hist = workouts.filter(w => w.exercise===selected.exercise && w.weight).slice(0,6).reverse();
+    return (
+      <div className="screen fade-in" dir="rtl">
+        <Header title={selected.exercise} back={() => setScreen("history")} />
+        <div style={{ padding:"14px" }}>
+          <div className="card">
+            <div style={{ display:"flex",gap:"8px",flexWrap:"wrap",marginBottom:"10px" }}>
+              {cat && <span className="tag" style={{ background:cat.color+"22",color:cat.color }}>{cat.label}</span>}
+              {mg && <span className="tag" style={{ background:mg.color+"22",color:mg.color }}>{mg.label}</span>}
+            </div>
+            <div style={{ fontSize:"13px",color:"#64748b",marginBottom:"12px" }}>📅 {new Date(selected.date).toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div>
+            <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:"10px" }}>
+              {[["סטים",selected.sets,"#f97316"],["חזרות",selected.reps,"#3b82f6"],["משקל (ק\"ג)",selected.weight,"#10b981"],["זמן (דק')",selected.duration,"#8b5cf6"],["מרחק (ק\"מ)",selected.distance,"#ec4899"],["פייס",selected.pace,"#06b6d4"],["קושי RPE",selected.rpe,"#f59e0b"]].filter(([,v])=>v).map(([l,v,c]) => (
+                <div key={l} className="detail-stat">
+                  <div style={{ fontSize:"24px",fontWeight:800,color:c }}>{v}</div>
+                  <div style={{ fontSize:"11px",color:"#64748b" }}>{l}</div>
+                </div>
+              ))}
+            </div>
+            {selected.notes && <div style={{ marginTop:"12px",padding:"10px",background:"rgba(255,255,255,0.03)",borderRadius:"10px",fontSize:"13px",color:"#94a3b8" }}>💬 {selected.notes}</div>}
+          </div>
+
+          {isPremium && hist.length > 1 && (
+            <div className="card">
+              <div style={{ fontWeight:700,marginBottom:"10px" }}>📈 התקדמות במשקל</div>
+              {hist.map((w,i) => (
+                <div key={w.id} style={{ display:"flex",justifyContent:"space-between",padding:"7px 0",borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
+                  <span style={{ fontSize:"13px",color:"#64748b" }}>{fmtDate(w.date)}</span>
+                  <span style={{ fontWeight:700,color:i===hist.length-1?"#f97316":"#94a3b8" }}>{w.weight} ק"ג</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <button className="btn-ghost" style={{ color:"#ef4444",borderColor:"rgba(239,68,68,0.3)",marginTop:"10px" }} onClick={() => deleteWorkout(selected.id)}>🗑️ מחק אימון</button>
+          <button className="btn-ghost" onClick={() => setScreen("history")}>חזרה</button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── STATS ──
+  if (screen === "stats") return (
+    <div className="screen fade-in" dir="rtl">
+      <Header title="📊 גרפים וסטטיסטיקות" />
+      <div style={{ padding:"14px" }}>
+        {!isPremium ? (
+          <div className="card" style={{ textAlign:"center",padding:"40px 20px",borderColor:"rgba(249,115,22,0.3)" }}>
+            <div style={{ fontSize:"52px",marginBottom:"12px" }}>📈</div>
+            <div style={{ fontSize:"20px",fontWeight:800,color:"#f97316",marginBottom:"8px" }}>גרפים בפרמיום בלבד</div>
+            <button className="btn-primary" onClick={() => setScreen("premium")}>שדרג לפרמיום ⭐</button>
+          </div>
+        ) : (
+          <>
+            <div className="card">
+              <div style={{ fontWeight:700,marginBottom:"10px" }}>📈 גרף התקדמות תרגיל</div>
+              <select className="select" value={chartEx} onChange={e => setChartEx(e.target.value)}>
+                <option value="">בחר תרגיל עם משקל...</option>
+                {weightExercises.map(n => <option key={n} value={n}>{n}</option>)}
+              </select>
+              {chartData.length > 1 ? (
+                <ResponsiveContainer width="100%" height={180}>
+                  <LineChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                    <XAxis dataKey="date" tick={{ fill:"#64748b",fontSize:10 }} />
+                    <YAxis tick={{ fill:"#64748b",fontSize:10 }} />
+                    <Tooltip contentStyle={{ background:"#1e293b",border:"none",borderRadius:"10px",color:"#e2e8f0",fontSize:12 }} />
+                    <Line type="monotone" dataKey="משקל" stroke="#f97316" strokeWidth={2.5} dot={{ fill:"#f97316",r:4 }} activeDot={{ r:6 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              ) : chartEx && <div style={{ textAlign:"center",padding:"20px",color:"#475569",fontSize:"13px" }}>צריך לפחות 2 אימונים עם משקל</div>}
+            </div>
+            {workouts.some(w=>w.weight) && (
+              <div className="card">
+                <div style={{ fontWeight:700,marginBottom:"12px" }}>🏆 שיאים אישיים</div>
+                {Object.entries(workouts.filter(w=>w.weight).reduce((acc,w) => { if (!acc[w.exercise]||parseFloat(w.weight)>acc[w.exercise]) acc[w.exercise]=parseFloat(w.weight); return acc; },{})).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([ex,w]) => (
+                  <div key={ex} style={{ display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
+                    <span style={{ fontSize:"14px" }}>{ex}</span>
+                    <span style={{ fontWeight:800,color:"#f97316" }}>{w} ק"ג</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="card">
+              <div style={{ fontWeight:700,marginBottom:"12px" }}>📊 התפלגות קטגוריות</div>
+              {Object.entries(CATEGORIES).map(([k,v]) => {
+                const count = workouts.filter(w=>w.cat===k).length;
+                if (!count) return null;
+                return (
+                  <div key={k} style={{ marginBottom:"10px" }}>
+                    <div style={{ display:"flex",justifyContent:"space-between",marginBottom:"4px" }}>
+                      <span style={{ fontSize:"13px" }}>{v.label}</span>
+                      <span style={{ fontSize:"12px",color:"#64748b" }}>{count}</span>
+                    </div>
+                    <div style={{ height:"6px",background:"rgba(255,255,255,0.05)",borderRadius:"3px" }}>
+                      <div style={{ height:"100%",width:`${(count/workouts.length)*100}%`,background:v.color,borderRadius:"3px" }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+      <NavBar cur="stats" />
+    </div>
+  );
+
+  // ── PREMIUM ──
+  if (screen === "premium") return (
+    <div className="screen fade-in" dir="rtl">
+      <Header title="⭐ SmartFit פרמיום" rightEl={<button onClick={() => setScreen("home")} style={{ background:"none",border:"none",color:"#94a3b8",fontSize:"22px",cursor:"pointer" }}>✕</button>} />
+      <div style={{ padding:"14px" }}>
+        <div style={{ textAlign:"center",padding:"20px 0 10px" }}>
+          <div style={{ fontSize:"56px" }}>🏆</div>
+          <div style={{ fontSize:"24px",fontWeight:800,marginTop:"10px",background:"linear-gradient(90deg,#f59e0b,#f97316)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent" }}>SmartFit פרמיום</div>
+          <div style={{ fontSize:"28px",fontWeight:800,marginTop:"6px" }}>₪19.90<span style={{ fontSize:"14px",color:"#64748b",fontWeight:400 }}> / חודש</span></div>
+        </div>
+        {[["🤖","AI מותאם אישית","בחר מטרה, שרירים וציוד – AI בונה תוכנית"],["⚖️","מעקב משקל גוף","גרף + סטטיסטיקות"],["⚠️","התראות חכמות","מזהה שרירים מוזנחים"],["📈","גרפי התקדמות","גרפים לפי תאריכים"],["🏆","שיאים אישיים","שיאי משקל לכל תרגיל"],["♾️","ללא הגבלה","כמה אימונים ושקילות שרוצה"]].map(([ic,t,d]) => (
+          <div key={t} className="premium-feature">
+            <span style={{ fontSize:"24px" }}>{ic}</span>
+            <div><div style={{ fontWeight:700,fontSize:"14px" }}>{t}</div><div style={{ fontSize:"12px",color:"#64748b",marginTop:"3px" }}>{d}</div></div>
+          </div>
+        ))}
+        {isPremium
+          ? <div className="card" style={{ textAlign:"center",borderColor:"rgba(16,185,129,0.3)" }}><div style={{ color:"#10b981",fontWeight:700,fontSize:"16px" }}>✅ אתה כבר פרמיום!</div></div>
+          : <>
+              <div style={{ margin:"0 14px" }}>
+                <button className="btn-primary" onClick={() => { setIsPremium(true); persist(workouts,bodyWeights,true); setScreen("home"); }}>🚀 הפעל פרמיום (הדגמה)</button>
+                <div style={{ textAlign:"center",fontSize:"11px",color:"#334155",marginTop:"8px" }}>גרסת הדגמה · בגרסה אמיתית יהיה כאן תשלום</div>
+              </div>
+            </>
+        }
+      </div>
+    </div>
+  );
+
+  return null;
+}
+
+ReactDOM.render(<App />, document.getElementById('root'));
+</script>
+</body>
+</html>
